@@ -1,0 +1,45 @@
+CHATGPT OS 12 — SAMSUNG INSTALL PACK
+====================================
+
+WHAT THIS IS
+------------
+This is your original ChatGPT OS 12 Liquid Glass browser project, packaged as an
+installable Progressive Web App (PWA). It opens like an app, can run fullscreen
+without the browser address bar, and caches its app shell for offline launching.
+It is NOT Android firmware and does not replace One UI, Android, or Samsung's OS.
+
+INSTALL ON YOUR SAMSUNG PHONE
+-----------------------------
+PWA installation requires the project to be published at an HTTPS address.
+Opening index.html directly from a ZIP or using a file:// address will let you
+preview it, but will not enable the install button or offline service worker.
+
+1. Upload the CONTENTS of this folder to a static web host that gives you an
+   HTTPS website. GitHub Pages is one free option:
+   - Sign in or create a GitHub account.
+   - Create a new public repository, for example: chatgpt-os-12.
+   - Upload index.html, manifest.webmanifest, sw.js, the icons folder, and this README.
+   - In the repository, open Settings > Pages.
+   - Set the source to Deploy from a branch, choose main and / (root), then Save.
+   - Wait for GitHub Pages to show the published HTTPS website address.
+
+2. On your Samsung phone, open that HTTPS address in Chrome or Samsung Internet.
+3. In Chrome, tap ⋮ > Install app (or Add to Home screen). In Samsung Internet,
+   tap ☰ > Add page to > Home screen (menu wording can vary by version).
+4. Confirm Add/Install. ChatGPT OS 12 will appear as an app icon on your phone.
+5. Launch it from the new home-screen icon. It opens in its own app-style window.
+
+UPDATES
+-------
+When you change the website files, publish the new files to the same host. The
+service worker checks the main page online and keeps a local copy for offline use.
+If an older copy remains open after an update, close the app fully and reopen it.
+
+NOTES
+-----
+- Your old apps, design, home screen, settings, and mini-app store are preserved.
+- Notes and settings are stored in the browser's local storage on that device.
+- Some features (camera, microphone, external links) need permissions or internet.
+- The Settings > Software Update flow is a visual simulation inside your project;
+  it does not download or install Android system software.
+- This package is a web app, not an APK. It does not require rooting or flashing.

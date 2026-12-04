@@ -1,0 +1,42 @@
+{
+  "id": "./index.html",
+  "name": "ChatGPT OS 12 \u2014 Liquid Glass",
+  "short_name": "ChatGPT OS 12",
+  "description": "An iPhone-inspired Liquid Glass home-screen experience for Android.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "theme_color": "#b9a38d",
+  "background_color": "#b9a38d",
+  "categories": [
+    "utilities",
+    "personalization",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

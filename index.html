@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#b9a38d">
+<meta name="description" content="ChatGPT OS 12 — a Liquid Glass-inspired home screen experience for Android phones.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ChatGPT OS 12">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>ChatGPT OS 12 — Liquid Glass</title>
+<style>
+:root{--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);--blue:#087bea;--appbg:#f5f6fa;--ink:#181b22}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#fff;background:#b8a28a;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit}button{cursor:pointer}
+#wallpaper{position:fixed;inset:0;z-index:-3;background:#b8a28a;overflow:hidden}
+#wallpaper svg{width:100%;height:100%;display:block}
+#home{position:fixed;inset:0;overflow:auto;padding:calc(var(--safeT) + 5px) 18px calc(var(--safeB) + 118px)}
+.statusbar{height:31px;max-width:650px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 6px;color:#fff;text-shadow:0 1px 3px #46382d99;font-weight:700;font-size:14px;position:relative;z-index:2}
+.status-right{display:flex;gap:6px;align-items:center}
+.status-right svg{width:17px;height:15px;fill:currentColor}
+.battery{height:12px;width:23px;border:1.5px solid currentColor;border-radius:3px;position:relative;margin-left:1px}
+.battery:before{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:14px;border-radius:1px;background:currentColor}
+.battery:after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:4px;border-radius:0 2px 2px 0;background:currentColor}
+.widget-row{width:min(100%,620px);margin:clamp(48px,8.5vh,130px) auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.widget-wrap{min-width:0;text-align:center}
+.widget{width:100%;height:clamp(154px,20vh,220px);border:0;border-radius:27px;padding:16px 16px 13px;text-align:left;box-shadow:0 9px 22px #30221628;position:relative;overflow:hidden}
+.weather{background:linear-gradient(155deg,#2789d8,#1764ad 72%,#2d83c5);color:#fff}
+.weather:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#ffffff0b;right:-72px;bottom:-78px}
+.weather-place{font-size:clamp(12px,3.2vw,16px);font-weight:650;color:#e8f3ff}
+.weather-temp{font-size:clamp(42px,11vw,61px);font-weight:250;letter-spacing:-2.5px;line-height:1;margin-top:8px}
+.weather-line{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:12px;font-weight:570}
+.sun{font-size:20px}
+.weather-detail{font-size:11px;color:#d5eaff;margin-top:5px}
+.calendar{background:linear-gradient(150deg,#fff,#f8f8f8);color:#24252a;box-shadow:0 9px 23px #37281726}
+.cal-weekday{font-size:12px;letter-spacing:.5px;font-weight:760;color:#e45d69}
+.cal-day{font-size:clamp(42px,10vw,59px);font-weight:280;line-height:1.02;letter-spacing:-2px;margin-top:3px}
+.cal-events{border-top:1px solid #eeeeef;margin-top:14px;padding-top:12px;color:#a2a3a8;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.widget-label{font-size:12px;font-weight:600;margin-top:7px;color:#fff;text-shadow:0 1px 5px #3d302999}
+.app-grid{width:min(100%,620px);margin:27px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:7px;row-gap:19px}
+.app{padding:0;border:0;background:none;color:white;display:flex;flex-direction:column;align-items:center;min-width:0;gap:6px;text-shadow:0 1px 4px #30251e8c}
+.app-icon{width:clamp(58px,15.7vw,76px);height:clamp(58px,15.7vw,76px);border-radius:21px;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 4px 10px #271d1733,inset 0 1px 1px #ffffffa6;transition:transform .13s ease}
+.app:active .app-icon{transform:scale(.91)}
+.app-icon svg{width:72%;height:72%;display:block;position:relative;z-index:1}
+.app-name{font-size:11px;font-weight:550;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ico-facetime{background:linear-gradient(145deg,#31e66c,#00b842)}
+.ico-calendar{background:linear-gradient(145deg,#fff,#f0f0f0)}
+.ico-photos{background:linear-gradient(145deg,#fff,#f6f6f6)}
+.ico-camera{background:linear-gradient(145deg,#e9e9ec,#c6c7cd)}
+.ico-mail{background:linear-gradient(145deg,#34b9ff,#0872d7)}
+.ico-notes{background:linear-gradient(145deg,#ffdc50,#f4b821)}
+.ico-clock{background:linear-gradient(145deg,#fff,#f0f0f1)}
+.ico-maps{background:linear-gradient(145deg,#f9e9ad,#b2ddbb)}
+.ico-tv{background:linear-gradient(145deg,#24242a,#050506)}
+.ico-news{background:linear-gradient(145deg,#fff,#f4f4f4)}
+.ico-store{background:linear-gradient(145deg,#1da9ff,#0568d6)}
+.ico-games{background:linear-gradient(145deg,#ff6868,#e21e2e)}
+.ico-health{background:linear-gradient(145deg,#fff,#f7f7f7)}
+.ico-wallet{background:linear-gradient(145deg,#16191f,#050607)}
+.ico-siri{background:linear-gradient(145deg,#fdfdfd,#dfe2eb)}
+.ico-settings{background:linear-gradient(145deg,#d9dce2,#858a94)}
+.ico-phone{background:linear-gradient(145deg,#34e977,#00a849)}
+.ico-safari{background:linear-gradient(145deg,#63d5ff,#1172dc)}
+.ico-messages{background:linear-gradient(145deg,#46e77b,#09b84b)}
+.ico-music{background:linear-gradient(145deg,#fff,#f0f0f2)}
+.search-wrap{margin:23px auto 0;text-align:center}
+.search-button{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff55;background:#ffffff35;color:#fff;border-radius:22px;padding:8px 17px;font-size:12px;box-shadow:0 3px 10px #28201b18;backdrop-filter:blur(15px)}
+.dock-wrap{position:fixed;left:0;right:0;bottom:calc(var(--safeB) + 10px);z-index:5;display:flex;justify-content:center;pointer-events:none}
+.dock{width:min(calc(100% - 34px),520px);height:91px;border-radius:29px;border:1px solid #ffffff55;background:rgba(242,244,250,.27);backdrop-filter:blur(25px) saturate(1.4);-webkit-backdrop-filter:blur(25px) saturate(1.4);box-shadow:0 9px 25px #31241e31,inset 0 1px #ffffff55;display:flex;justify-content:space-around;align-items:center;padding:8px 13px;pointer-events:auto}
+.dock .app-icon{width:clamp(55px,14.7vw,70px);height:clamp(55px,14.7vw,70px);border-radius:20px}
+.dock .app-name{display:none}
+.home-indicator{position:fixed;z-index:18;bottom:calc(var(--safeB) + 4px);left:50%;transform:translateX(-50%);width:110px;height:5px;border-radius:9px;background:white;box-shadow:0 1px 4px #0003;cursor:pointer}
+
+/* Apps */
+#app-screen{position:fixed;inset:0;z-index:10;background:var(--appbg);color:var(--ink);display:none;overflow:hidden;animation:open .25s ease}
+@keyframes open{from{opacity:.45;transform:translateY(24px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.app-head{height:calc(59px + var(--safeT));padding:calc(var(--safeT) + 8px) 17px 8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#fafbfcf2;border-bottom:1px solid #0000000a}
+.app-head button{border:0;background:none;color:#087bea;font-size:15px;padding:5px}
+.app-head button:first-child{text-align:left}.app-head button:last-child{text-align:right}
+.app-title{font-weight:720;font-size:16px}
+.app-content{height:calc(100% - 59px - var(--safeT));overflow:auto;padding:22px 18px calc(var(--safeB) + 45px);max-width:760px;margin:auto}
+.page-title{font-size:31px;font-weight:780;letter-spacing:-.8px;margin:2px 0 4px}
+.page-sub{font-size:13px;color:#8791a2;margin:0 0 18px}
+.card{background:#fff;border-radius:19px;padding:16px;margin-bottom:13px;box-shadow:0 2px 12px #1c263b0a}
+.card-title{font-weight:720;font-size:15px;margin-bottom:9px}
+.muted{font-size:13px;line-height:1.45;color:#8791a2}
+.row{min-height:53px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #edf0f3;font-size:14px}
+.row:last-child{border:0}
+.row-icon{width:35px;height:35px;display:grid;place-items:center;background:#eef3fa;border-radius:11px;font-size:18px}
+.row-tail{margin-left:auto;color:#a6afbd}
+.field,.area{width:100%;padding:12px;border:1px solid #dfe3eb;border-radius:12px;background:#fff;color:#172033;margin:6px 0 10px;font-size:15px;user-select:text}
+.area{min-height:170px;resize:vertical}
+.primary{border:0;border-radius:12px;background:#087bea;color:#fff;padding:11px 16px;font-weight:650}
+.secondary{border:0;border-radius:12px;background:#edf3ff;color:#087bea;padding:10px 14px;font-weight:650}
+.danger{border:0;border-radius:12px;background:#fff0f1;color:#d83f51;padding:10px 14px}
+.segment{display:flex;gap:5px;padding:4px;border-radius:11px;background:#e9edf3;margin:9px 0 12px}
+.segment button{flex:1;border:0;border-radius:8px;background:transparent;padding:8px 4px;color:#697486;font-size:13px}
+.segment button.active{background:#fff;color:#151922;box-shadow:0 1px 4px #0001}
+.toggle{width:46px;height:27px;border:0;border-radius:18px;background:#d9dee6;margin-left:auto;padding:3px;position:relative}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .18s}
+.toggle.on{background:#31c768}.toggle.on:after{transform:translateX(19px)}
+/* Control centre and spotlight */
+#control{position:fixed;inset:0;z-index:22;display:none;padding:calc(var(--safeT) + 22px) 18px 30px;background:#121a2beF;color:white;backdrop-filter:blur(34px);overflow:auto}
+.cc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:21px;font-weight:760}
+.cc-top button{border:0;width:34px;height:34px;border-radius:50%;background:#ffffff28;color:white;font-size:21px}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cc-tile{height:78px;border:1px solid #ffffff17;border-radius:19px;background:#ffffff1c;color:white;display:flex;align-items:center;gap:10px;padding:10px;text-align:left}
+.cc-tile.active{background:#147fea}
+.cc-symbol{width:35px;height:35px;border-radius:50%;background:#ffffff25;display:grid;place-items:center}
+.cc-label{font-size:13px;font-weight:700}.cc-state{font-size:11px;color:#ffffffbd;margin-top:3px}
+.cc-slider{background:#ffffff1c;border:1px solid #ffffff16;border-radius:18px;padding:14px;margin-top:11px}
+.cc-slider label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px}
+.cc-slider input{width:100%;accent-color:white}
+#search-panel{position:fixed;inset:0;z-index:24;display:none;background:#17203399;backdrop-filter:blur(22px);padding:calc(var(--safeT) + 65px) 18px}
+.search-card{background:#f4f5f8;color:#182033;border-radius:22px;padding:15px;max-width:520px;margin:auto}
+.search-results{display:grid;gap:7px;margin-top:10px}
+.search-result{border:0;background:#fff;border-radius:12px;padding:11px;text-align:left;display:flex;align-items:center;gap:10px;color:#182033}
+.toast{position:fixed;z-index:40;left:50%;bottom:calc(var(--safeB) + 110px);transform:translateX(-50%);background:#202635;color:white;border-radius:19px;padding:10px 15px;font-size:13px;display:none;box-shadow:0 7px 24px #0003}
+@media(min-width:650px){#home{padding-left:28px;padding-right:28px}.widget-row,.app-grid{max-width:620px}.app-grid{row-gap:24px}.app-content{padding-left:25px;padding-right:25px}}
+@media(max-height:740px){.widget-row{margin-top:clamp(25px,5vh,60px)}.widget{height:clamp(135px,19vh,170px)}.app-grid{margin-top:19px;row-gap:13px}.app-icon{width:55px;height:55px;border-radius:17px}.dock{height:76px}.dock .app-icon{width:54px;height:54px}}
+
+/* HOME SCREEN PASS — v6 */
+body{background:#b9a38d}
+#home{padding-left:20px;padding-right:20px;padding-bottom:calc(var(--safeB) + 124px)}
+.statusbar{height:34px;font-size:15px;letter-spacing:-.2px}
+.widget-row{width:min(100%,620px);margin-top:clamp(58px,9vh,112px);gap:13px}
+.widget{height:clamp(158px,21vh,218px);border-radius:29px;padding:17px 17px 14px;box-shadow:0 10px 25px #2c20172a,inset 0 1px 0 #ffffff55}
+.weather{background:linear-gradient(150deg,#398fd5 0%,#2479c4 52%,#1765ad 100%)}
+.weather-place{font-size:clamp(13px,3.5vw,16px);letter-spacing:-.2px}
+.weather-temp{font-size:clamp(47px,12vw,64px);margin-top:9px;letter-spacing:-3px}
+.weather-line{margin-top:11px;font-size:13px}
+.calendar{background:linear-gradient(145deg,#fff 0%,#fbfbfc 100%)}
+.cal-weekday{font-size:12px;letter-spacing:.7px}
+.cal-day{font-size:clamp(47px,11vw,62px);margin-top:2px}
+.cal-events{margin-top:15px;padding-top:12px;font-size:13px}
+.widget-label{font-size:12px;margin-top:8px;font-weight:600}
+.app-grid{margin-top:25px;column-gap:8px;row-gap:20px}
+.app{gap:7px;text-shadow:0 1px 4px #211a1680}
+.app-icon{width:clamp(62px,16.2vw,78px);height:clamp(62px,16.2vw,78px);border-radius:22px;box-shadow:0 5px 12px #21191430,inset 0 1px 1px #ffffffbd}
+.app-icon svg{width:76%;height:76%}
+.app-name{font-size:11.5px;font-weight:570;letter-spacing:-.1px}
+.search-wrap{margin-top:25px}
+.search-button{padding:9px 19px;border:1px solid #ffffff60;background:rgba(255,255,255,.28);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:12px}
+.dock{width:min(calc(100% - 34px),520px);height:88px;border-radius:31px;background:rgba(241,243,248,.30);border:1px solid #ffffff70;backdrop-filter:blur(30px) saturate(1.55);-webkit-backdrop-filter:blur(30px) saturate(1.55);box-shadow:0 12px 30px #21191432,inset 0 1px 1px #ffffffa8;padding:7px 13px}
+.dock .app-icon{width:clamp(58px,15vw,72px);height:clamp(58px,15vw,72px);border-radius:21px}
+.home-indicator{bottom:calc(var(--safeB) + 5px);height:5px;width:108px}
+#wallpaper svg{filter:saturate(.84) contrast(1.02)}
+@media(max-height:740px){
+ .widget-row{margin-top:clamp(35px,6vh,58px)}
+ .widget{height:clamp(142px,19vh,174px)}
+ .app-grid{margin-top:19px;row-gap:14px}
+ .app-icon{width:57px;height:57px;border-radius:18px}
+ .dock{height:77px}
+ .dock .app-icon{width:55px;height:55px}
+}
+
+
+/* APP ICON ART DIRECTION — v7 */
+.app-icon{isolation:isolate;border-radius:23%;box-shadow:0 7px 15px #20171138,inset 0 1px 1px #ffffffc9,inset 0 -1px 2px #00000012;}
+.app-icon:before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:linear-gradient(145deg,#ffffff35 0%,transparent 38%,#00000008 100%);pointer-events:none}
+.app-icon:after{content:"";position:absolute;inset:1px;border-radius:inherit;border:1px solid #ffffff30;z-index:3;pointer-events:none}
+.app-icon svg{width:78%;height:78%;filter:drop-shadow(0 1px 1px #00000012)}
+.ico-facetime{background:linear-gradient(145deg,#42f47c,#00b83f 80%)}
+.ico-calendar{background:linear-gradient(145deg,#fff,#f1f1f3)}
+.ico-photos{background:linear-gradient(145deg,#fff,#f5f5f7)}
+.ico-camera{background:linear-gradient(145deg,#f1f2f5,#bfc3cc)}
+.ico-mail{background:linear-gradient(145deg,#43c4ff,#0870d5)}
+.ico-notes{background:linear-gradient(180deg,#ffdc54 0 27%,#f7f7f8 27% 100%)}
+.ico-clock{background:linear-gradient(145deg,#fff,#e9ebef)}
+.ico-maps{background:linear-gradient(145deg,#bce5b6,#8ac7a2)}
+.ico-tv{background:linear-gradient(145deg,#292a30,#050506)}
+.ico-news{background:linear-gradient(145deg,#fff,#f1f1f4)}
+.ico-store{background:linear-gradient(145deg,#28b7ff,#0565d3)}
+.ico-games{background:linear-gradient(145deg,#ff7378,#df172d)}
+.ico-health{background:linear-gradient(145deg,#fff,#f4f4f6)}
+.ico-wallet{background:linear-gradient(145deg,#222630,#050608)}
+.ico-siri{background:linear-gradient(145deg,#fff,#d8dce6)}
+.ico-settings{background:linear-gradient(145deg,#e4e7ec,#9298a3)}
+.ico-phone{background:linear-gradient(145deg,#43f17b,#00a943)}
+.ico-safari{background:linear-gradient(145deg,#72e1ff,#0874d9)}
+.ico-messages{background:linear-gradient(145deg,#53ed83,#00ad4b)}
+.ico-music{background:linear-gradient(145deg,#fff,#ececf1)}
+.dock .app-icon{border-radius:23%;}
+.app:active .app-icon{transform:scale(.9);filter:brightness(.96)}
+
+
+/* ICON ART REFRESH — v8: bespoke layered artwork */
+.app-icon{border-radius:22%;box-shadow:0 8px 16px #1c17143d,inset 0 1px 1px #ffffffd9,inset 0 -2px 3px #00000018}
+.app-icon svg{width:84%;height:84%;filter:drop-shadow(0 1px 1px #0002)}
+.app-icon:before{background:linear-gradient(155deg,#ffffff42,transparent 34%,#0000000a 100%)}
+.app-icon:after{inset:1px;border-color:#ffffff40}
+.dock .app-icon{border-radius:22%}
+.ico-facetime{background:linear-gradient(145deg,#45f77e,#00b943 72%,#009d39)}
+.ico-photos{background:radial-gradient(circle at 50% 48%,#fff 0 33%,#f7f8fb 70%)}
+.ico-camera{background:linear-gradient(145deg,#f5f6f8,#b8bdc7)}
+.ico-maps{background:linear-gradient(135deg,#c4e8b8,#f7e5a5 48%,#a6d9bb)}
+.ico-tv{background:linear-gradient(145deg,#303139,#050507 70%)}
+.ico-news{background:linear-gradient(145deg,#fff,#f0f1f4)}
+.ico-store{background:linear-gradient(145deg,#35bdff,#0875df 70%,#0755ba)}
+.ico-games{background:linear-gradient(145deg,#ff7b80,#e21d35 75%)}
+.ico-health{background:linear-gradient(145deg,#fff,#f3f4f7)}
+.ico-wallet{background:linear-gradient(145deg,#272c37,#05070b)}
+.ico-siri{background:radial-gradient(circle at 40% 30%,#fff,#d8deea 70%,#aeb7c8)}
+.ico-settings{background:linear-gradient(145deg,#e7eaf0,#8c929d)}
+.ico-safari{background:radial-gradient(circle at 35% 25%,#91e8ff,#0876d7 75%)}
+.ico-messages{background:linear-gradient(145deg,#5af28a,#00ad49 78%)}
+.ico-music{background:linear-gradient(145deg,#fff,#e9eaf0)}
+
+
+/* SETTINGS + APP STORE redesign based on supplied references */
+#app-screen{background:#f2f2f7}
+#app-screen:has(.settings-page) .app-head,
+#app-screen:has(.store-page) .app-head{display:none}
+.app-content:has(.settings-page),
+.app-content:has(.store-page){height:100%;max-width:none;padding:calc(var(--safeT) + 8px) 0 calc(var(--safeB) + 30px);background:#f2f2f7}
+.settings-page,.store-page{max-width:760px;margin:0 auto;padding:0 17px 35px;color:#202127}
+.settings-top{height:48px;display:flex;align-items:center;justify-content:space-between;font-size:23px;font-weight:750;letter-spacing:-.5px;padding:0 3px 8px}
+.settings-search{border:0;background:transparent;color:#25262a;font-size:21px;padding:6px}
+.settings-profile{background:#fff;border-radius:24px;min-height:91px;padding:14px 18px 14px 20px;display:flex;align-items:center;gap:13px;margin:9px 0 17px;box-shadow:0 2px 8px #00000005}
+.settings-avatar{margin-left:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#8a24d8,#5b12a7);color:#fff;font-size:28px;font-weight:500}
+.settings-profile strong{font-size:19px;font-weight:650;display:block}
+.settings-profile small{display:block;color:#a0a0a5;font-size:12px;margin-top:4px}
+.settings-group{background:#fff;border-radius:23px;padding:3px 17px;margin:0 0 17px;box-shadow:0 2px 8px #00000005}
+.settings-row{min-height:77px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #f1f1f3;padding:10px 2px;color:#25252a;text-align:left;width:100%;background:none;border-top:0;border-left:0;border-right:0}
+.settings-row:last-child{border-bottom:0}
+.settings-row:active{background:#f7f7f9}
+.settings-symbol{width:34px;height:34px;border-radius:11px;flex:0 0 34px;display:grid;place-items:center;color:white;font-size:18px;font-weight:700;box-shadow:inset 0 1px 2px #ffffff70}
+.settings-row strong{display:block;font-size:16px;font-weight:590;letter-spacing:-.2px}
+.settings-row small{display:block;font-size:12px;color:#a0a0a5;margin-top:3px;white-space:normal}
+.settings-arrow{margin-left:auto;color:#c5c5ca;font-size:22px;padding-left:5px}
+.settings-detail{background:#fff;border-radius:20px;padding:17px;margin:0 0 15px}
+.settings-detail h3{font-size:17px;margin:0 0 10px}
+.settings-detail .segment{margin-top:10px}
+.settings-page .field{background:#f3f3f5;border:0;border-radius:12px}
+.store-page{padding-left:18px;padding-right:18px}
+.store-header{display:flex;align-items:center;justify-content:space-between;margin:7px 2px 16px}
+.store-header h1{font-size:38px;letter-spacing:-1.5px;margin:0;font-weight:780}
+.store-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#a9bfdc,#617da9);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.store-search{height:44px;border-radius:14px;background:#e9e9ed;display:flex;align-items:center;gap:10px;padding:0 13px;margin-bottom:25px;color:#8a8a91}
+.store-search input{border:0;outline:0;background:transparent;min-width:0;flex:1;font-size:15px;color:#25252a}
+.store-section-head{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:730;margin:0 2px 12px}
+.store-section-head button{border:0;background:none;color:#1684e8;font-size:14px;font-weight:600}
+.store-suggestions{display:grid;gap:0;margin-bottom:25px}
+.store-suggestion{display:flex;align-items:center;gap:12px;min-height:83px;padding:8px 2px;border-bottom:1px solid #e9e9ed}
+.store-app-icon{width:66px;height:66px;border-radius:16px;display:grid;place-items:center;flex:0 0 66px;color:#fff;font-size:28px;font-weight:800;box-shadow:0 3px 8px #0002}
+.store-app-icon svg{width:70%;height:70%}
+.store-app-copy{min-width:0;flex:1}
+.store-app-copy strong{font-size:15px;font-weight:650;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-app-copy small{display:block;font-size:12px;color:#9a9aa1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-app-copy em{display:inline-block;font-style:normal;font-size:10px;color:#8e9cae;margin-top:4px}
+.store-get{border:0;border-radius:18px;background:#e9f2fc;color:#1684e8;padding:7px 17px;font-weight:700;font-size:13px;min-width:62px}
+.store-browse-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.store-category{height:132px;border:0;border-radius:17px;padding:13px 12px;text-align:left;color:white;position:relative;overflow:hidden;box-shadow:0 3px 9px #00000012}
+.store-category:after{content:attr(data-mark);position:absolute;right:12px;top:9px;font-size:38px;opacity:.23;font-weight:900}
+.store-category span{display:block;font-size:11px;opacity:.86;margin-bottom:8px}
+.store-category strong{font-size:18px;line-height:1.08;display:block;max-width:90%;position:absolute;left:13px;bottom:14px}
+.store-category.blue{background:linear-gradient(145deg,#8ac4ff,#4e8fe7)}
+.store-category.orange{background:linear-gradient(145deg,#ffc16b,#ed873c)}
+.store-category.green{background:linear-gradient(145deg,#80dc91,#30b65f)}
+.store-category.purple{background:linear-gradient(145deg,#b69aff,#7853dc)}
+.store-category.cyan{background:linear-gradient(145deg,#82d9f4,#329acb)}
+.store-category.coral{background:linear-gradient(145deg,#ff9a8c,#ec625d)}
+.store-category:active,.store-get:active{transform:scale(.98)}
+.store-note{font-size:11px;color:#a0a0a5;line-height:1.4;margin:16px 2px}
+@media(max-width:390px){
+ .settings-row{min-height:70px}.settings-row strong{font-size:15px}
+ .store-category{height:118px}.store-category strong{font-size:16px}
+ .store-app-icon{width:58px;height:58px;flex-basis:58px}
+}
+
+
+/* APP STORE DOWNLOADS + INSTALLED APPS — v10 */
+.store-tabs{display:flex;gap:8px;overflow:auto;margin:0 0 18px;padding-bottom:3px}
+.store-tab{border:0;border-radius:18px;padding:8px 14px;background:#e5e5ea;color:#666;font-size:13px;white-space:nowrap}
+.store-tab.active{background:#202127;color:#fff}
+.store-app-icon{overflow:hidden}
+.store-app-icon .emoji-art{font-size:32px;filter:drop-shadow(0 2px 2px #0002)}
+.store-get.installed{background:#e8e8ed;color:#1684e8}
+.store-download-note{font-size:11px;color:#999da6;margin:8px 2px 18px;line-height:1.45}
+.installed-app-badge{font-size:9px;color:#1684e8;font-weight:750;letter-spacing:.3px;margin-top:3px}
+#apps .app.installed-app .app-icon{outline:1px solid #ffffff66}
+.installed-empty{padding:17px;text-align:center;color:#9a9aa2;font-size:13px}
+.app-mini-hero{border-radius:24px;padding:24px 18px;color:#fff;text-align:center;margin-bottom:15px;box-shadow:0 8px 20px #00000012}
+.app-mini-hero .emoji-art{font-size:56px;display:block;margin-bottom:8px}
+.app-mini-hero h2{margin:0;font-size:24px}
+.app-mini-hero p{margin:6px 0 0;font-size:13px;opacity:.86}
+.app-mini-action{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:14px;margin:8px 0;color:#202127}
+.app-mini-action small{display:block;color:#9298a3;margin-top:4px}
+
+
+/* HOME SCREEN PAGING — swipe sideways when the page fills up */
+#home{overflow-y:auto;overscroll-behavior-y:contain}
+#apps.app-grid{
+ display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+ width:100%;max-width:620px;margin:27px auto 0;padding:0;
+ gap:0;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+ scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+}
+#apps.app-grid::-webkit-scrollbar{display:none}
+#apps .app-page{
+ flex:0 0 100%;width:100%;min-width:100%;display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));column-gap:7px;
+ row-gap:19px;align-content:start;justify-items:center;
+ scroll-snap-align:start;scroll-snap-stop:always;padding:0 1px 3px;
+}
+.home-page-dots{height:25px;display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 0}
+.home-page-dot{width:6px;height:6px;border:0;border-radius:50%;padding:0;background:#ffffff70;box-shadow:0 1px 3px #0002}
+.home-page-dot.active{width:7px;height:7px;background:#fff}
+#apps .app{width:100%;min-width:0}
+@media(max-height:780px){
+ #apps.app-grid{margin-top:20px}
+ #apps .app-page{row-gap:13px}
+ #apps .app-icon{width:clamp(53px,14vw,67px);height:clamp(53px,14vw,67px);border-radius:18px}
+ .home-page-dots{margin-top:5px;height:20px}
+}
+
+
+/* SOFTWARE UPDATE — ChatGPT OS 12 */
+.update-row .settings-symbol{background:linear-gradient(145deg,#248cff,#6756df)!important;color:#fff}
+.update-available{font-size:10px;font-weight:750;color:#1684e8;margin-top:4px;display:block}
+.update-panel{background:#fff;border-radius:22px;padding:20px 17px;box-shadow:0 4px 18px #00000008;margin-top:16px;color:#202127}
+.update-icon{width:76px;height:76px;border-radius:22px;margin:8px auto 16px;background:linear-gradient(145deg,#3aa7ff,#6658e8);display:grid;place-items:center;color:white;font-size:35px;font-weight:700;box-shadow:0 8px 18px #397ce533}
+.update-panel h2{text-align:center;font-size:23px;margin:8px 0}
+.update-panel .update-sub{text-align:center;color:#8b8e97;font-size:13px;line-height:1.5}
+.update-meta{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid #f0f0f2;font-size:13px}
+.update-progress{height:9px;background:#e9eaf0;border-radius:99px;overflow:hidden;margin:14px 0 7px}
+.update-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1684e8,#8b69f5);border-radius:99px;transition:width .5s}
+.update-status{text-align:center;font-size:13px;color:#777e89;margin:9px 0 16px}
+.update-action{width:100%;border:0;border-radius:14px;padding:14px;background:#1684e8;color:white;font-weight:700;font-size:15px}
+.update-action:disabled{opacity:.55}
+.update-note{font-size:11px;color:#9a9da5;line-height:1.5;text-align:center;margin-top:13px}
+
+
+/* ChatGPT OS 12 — Liquid Glass visual refresh (unlocked after update) */
+body.os12{--blue:#087fff}
+body.os12 #wallpaper{filter:saturate(1.18)}
+body.os12 .app-icon{border:1px solid #ffffff9c;border-radius:23px;box-shadow:0 8px 18px #1113,inset 0 1.5px 2px #ffffffd9,inset 0 -8px 15px #17243a20;backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7)}
+body.os12 .app-icon:before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:linear-gradient(145deg,#ffffffa8 0%,#ffffff35 23%,transparent 48%,#ffffff18 72%,#1112 100%);pointer-events:none}
+body.os12 .app-icon:after{content:"";position:absolute;z-index:2;left:12%;right:12%;top:5%;height:35%;border-radius:50%;background:linear-gradient(#ffffff85,#ffffff00);filter:blur(5px);pointer-events:none}
+body.os12 .app-icon svg,body.os12 .app-icon .emoji-art{z-index:3;filter:drop-shadow(0 1px 1px #0002)}
+body.os12 .app:active .app-icon{transform:scale(.88);filter:brightness(1.12)}
+body.os12 .dock{background:rgba(240,246,255,.35);border-color:#ffffffa8;backdrop-filter:blur(34px) saturate(1.9);-webkit-backdrop-filter:blur(34px) saturate(1.9);box-shadow:0 12px 35px #101a2c38,inset 0 1px 1px #ffffffd9}
+body.os12 .search-button{background:#ffffff45;border-color:#ffffff9c;backdrop-filter:blur(24px) saturate(1.8)}
+body.os12 #app-screen{animation:os12Open .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes os12Open{from{opacity:.65;transform:translateY(18px) scale(.965);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+body.os12 .app-head{background:#f9fbfff0;backdrop-filter:blur(24px)}
+body.os12 .store-app-icon{border:1px solid #ffffffa0;box-shadow:inset 0 1px 2px #ffffffbd,0 4px 12px #0002;border-radius:19px}
+body.os12 .settings-profile,body.os12 .settings-group,body.os12 .settings-detail{box-shadow:0 5px 22px #17243a0c}
+.os12-banner{margin:10px auto 0;width:min(100%,620px);padding:8px 12px;border:1px solid #ffffff66;border-radius:16px;background:#ffffff25;backdrop-filter:blur(20px);font-size:11px;text-align:center;color:white;text-shadow:0 1px 3px #3338}
+
+
+/* Installable Samsung / Android app controls */
+.install-wrap{display:flex;justify-content:center;margin:12px auto 0;padding-bottom:5px}
+.install-cta{border:1px solid #ffffff80;border-radius:22px;padding:9px 16px;color:#fff;background:rgba(255,255,255,.28);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);font-size:12px;font-weight:700;text-shadow:0 1px 3px #30251e66;box-shadow:0 4px 14px #30251e18}
+.install-cta:active{transform:scale(.97)}
+@media (display-mode: standalone){.install-wrap{display:none!important}}
+
+</style>
+</head>
+<body>
+<div id="wallpaper">
+<svg viewBox="0 0 430 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9c5a9"/><stop offset=".48" stop-color="#907d6d"/><stop offset="1" stop-color="#c6b4a3"/></linearGradient>
+  <linearGradient id="wave1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf4"/><stop offset=".42" stop-color="#e7e0d4"/><stop offset="1" stop-color="#9a8d83"/></linearGradient>
+  <linearGradient id="wave2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2eee5"/><stop offset=".45" stop-color="#b7aa9d"/><stop offset="1" stop-color="#5b514e"/></linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#211916" stop-opacity=".15"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="11"/></filter>
+ </defs>
+ <rect width="430" height="900" fill="url(#base)"/>
+ <path d="M-60 -50 C80 -18 158 -34 230 29 C302 91 342 151 477 142 L470 294 C353 280 311 226 234 224 C126 220 65 254 -55 220Z" fill="#5b5049" opacity=".38" filter="url(#blur)"/>
+ <path d="M-60 -50 C80 -18 158 -34 230 29 C302 91 342 151 477 142 L470 294 C353 280 311 226 234 224 C126 220 65 254 -55 220Z" fill="url(#wave1)"/>
+ <path d="M-70 190 C43 256 98 307 168 376 C237 442 316 416 487 355 L468 515 C323 565 244 601 143 535 C62 481 9 409 -65 396Z" fill="url(#wave2)"/>
+ <path d="M-70 190 C43 256 98 307 168 376 C237 442 316 416 487 355" fill="none" stroke="#fff" stroke-opacity=".68" stroke-width="5"/>
+ <path d="M-80 450 C44 398 115 445 181 508 C259 583 324 622 484 568 L480 742 C338 803 244 765 143 696 C55 636 7 621 -75 676Z" fill="url(#wave1)"/>
+ <path d="M-80 450 C44 398 115 445 181 508 C259 583 324 622 484 568" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4"/>
+ <path d="M-80 730 C43 650 115 687 190 764 C260 835 345 844 475 789 L470 970 L-70 970Z" fill="url(#wave2)"/>
+ <path d="M-80 730 C43 650 115 687 190 764 C260 835 345 844 475 789" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+ <path d="M-60 70 C100 82 142 139 226 174 C311 211 366 194 484 178" fill="none" stroke="url(#shine)" stroke-width="22" opacity=".8"/>
+ <path d="M-65 530 C67 470 126 504 216 585 C293 654 354 674 475 629" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="24" filter="url(#blur)"/>
+</svg>
+</div>
+<main id="home">
+ <div class="statusbar">
+  <span id="status-time">9:41</span>
+  <div class="status-right">
+   <svg viewBox="0 0 18 16"><path d="M1 13V9h3v4M6 13V6h3v7M11 13V3h3v10" /></svg>
+   <svg viewBox="0 0 18 16"><path d="M1 6c4.5-4 11.5-4 16 0M4 9c2.8-2.5 7.2-2.5 10 0M7.5 12c1.4-1 3.6-1 5 0M10 14h.01" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>
+   <span class="battery"></span>
+  </div>
+ </div>
+
+ <section class="widget-row">
+  <div class="widget-wrap">
+   <button class="widget weather" onclick="openApp('Weather')">
+    <div class="weather-place">Harare⌄</div>
+    <div class="weather-temp">--°</div>
+    <div class="weather-line"><span class="sun">☀️</span><span>Weather</span></div>
+    <div class="weather-detail">Tap to see weather</div>
+   </button>
+   <div class="widget-label">Weather</div>
+  </div>
+  <div class="widget-wrap">
+   <button class="widget calendar" onclick="openApp('Calendar')">
+    <div class="cal-weekday" id="cal-weekday">FRIDAY</div>
+    <div class="cal-day" id="cal-day">4</div>
+    <div class="cal-events">No Events Today</div>
+   </button>
+   <div class="widget-label">Calendar</div>
+  </div>
+ </section>
+
+ <div class="os12-banner" id="os12-banner" style="display:none">✦ ChatGPT OS 12 · Liquid Glass</div>
+<section class="app-grid" id="apps"></section>
+ <div class="home-page-dots" id="home-page-dots" aria-label="Home screen pages"></div>
+ <div class="search-wrap"><button class="search-button" onclick="openSearch()">⌕ <span>Search</span></button></div>
+ <div class="install-wrap"><button class="install-cta" id="install-cta" onclick="installOS()" style="display:none">⇩ Install ChatGPT OS</button></div>
+</main>
+
+<div class="dock-wrap"><nav class="dock" id="dock"></nav></div>
+<div class="home-indicator" onclick="goHome()"></div>
+
+<section id="app-screen">
+ <header class="app-head">
+  <button onclick="goHome()">‹ Home</button><div class="app-title" id="app-title">App</div><button id="app-action"></button>
+ </header>
+ <div class="app-content" id="app-content"></div>
+</section>
+
+<section id="control">
+ <div class="cc-top"><span>Control Centre</span><button onclick="hideControl()">×</button></div>
+ <div class="cc-grid">
+  <button class="cc-tile active" id="cc-wifi" onclick="toggle('wifi')"><span class="cc-symbol">⌁</span><span><div class="cc-label">Wi-Fi</div><div class="cc-state">On</div></span></button>
+  <button class="cc-tile" id="cc-bluetooth" onclick="toggle('bluetooth')"><span class="cc-symbol">ᛒ</span><span><div class="cc-label">Bluetooth</div><div class="cc-state">Off</div></span></button>
+  <button class="cc-tile" id="cc-airplane" onclick="toggle('airplane')"><span class="cc-symbol">✈</span><span><div class="cc-label">Airplane Mode</div><div class="cc-state">Off</div></span></button>
+  <button class="cc-tile" id="cc-focus" onclick="toggle('focus')"><span class="cc-symbol">☾</span><span><div class="cc-label">Focus</div><div class="cc-state">Off</div></span></button>
+ </div>
+ <div class="cc-slider"><label><span>☀ Brightness</span><span id="bright-label">100%</span></label><input type="range" min="35" max="100" id="brightness" value="100" oninput="setBright(this.value)"></div>
+ <div class="cc-slider"><label><span>◖ Volume</span><span id="volume-label">70%</span></label><input type="range" min="0" max="100" value="70" oninput="$('volume-label').textContent=this.value+'%'"></div>
+</section>
+
+<section id="search-panel">
+ <div class="search-card">
+  <div style="display:flex;gap:8px;align-items:center"><input id="search-input" class="field" style="margin:0" placeholder="Search apps" oninput="renderSearch(this.value)"><button class="secondary" onclick="closeSearch()">Cancel</button></div>
+  <div class="search-results" id="search-results"></div>
+ </div>
+</section>
+<div class="toast" id="toast"></div>
+<input id="photo-picker" type="file" accept="image/*" multiple hidden>
+<input id="file-picker" type="file" multiple hidden>
+<input id="audio-picker" type="file" accept="audio/*" hidden>
+
+<script>
+const $=id=>document.getElementById(id);
+const paths={
+ facetime:'<rect x="2" y="4.5" width="14.2" height="15" rx="3.6" fill="#fff"/><path d="M16 9.1 22 5.8v12.4L16 15z" fill="#f8fff9"/><path d="M5 7.5h8.2M5 9.3h5.4" stroke="#b5f5c8" stroke-width=".8" stroke-linecap="round"/><path d="M4 17.5h9" stroke="#d8ffe3" stroke-width=".7"/>',
+ calendar:'<rect x="2.5" y="3.5" width="19" height="18" rx="3.2" fill="#fff"/><path d="M2.5 8h19" stroke="#ed5362" stroke-width="4"/><path d="M7 2v4M17 2v4" stroke="#e6e7eb" stroke-width="1.7" stroke-linecap="round"/><text x="12" y="6.8" text-anchor="middle" font-size="3.4" font-weight="800" fill="#fff">MON</text><text x="12" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222">26</text>',
+ photos:'<g transform="translate(12 12)"><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#ff595e"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#ffad38" transform="rotate(45)"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#f5d83d" transform="rotate(90)"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#58c96b" transform="rotate(135)"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#37b9dc" transform="rotate(180)"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#527be8" transform="rotate(225)"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#9865d9" transform="rotate(270)"/><ellipse cx="0" cy="-5.4" rx="3.15" ry="5.7" fill="#e56ab0" transform="rotate(315)"/><circle r="2.2" fill="#fff"/></g>',
+ camera:'<rect x="1.5" y="5.3" width="21" height="14.8" rx="3.2" fill="#303642"/><path d="m7 5.5 1.6-2.4h6.8L17 5.5" fill="#515b6b"/><rect x="3.2" y="7" width="17.6" height="10.8" rx="2" fill="#222a36"/><circle cx="12" cy="12.7" r="5.1" fill="#0d1726" stroke="#9ba8b8" stroke-width="1.2"/><circle cx="12" cy="12.7" r="3.7" fill="#16436a"/><circle cx="10.7" cy="11.3" r="1.5" fill="#a9eaff"/><circle cx="15.4" cy="9.7" r=".65" fill="#fff"/><circle cx="5" cy="8.6" r=".65" fill="#a7b2c1"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="3.4" fill="#fff"/><path d="m3 6 9 7.2L21 6" fill="none" stroke="#1688e9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="m3 18 6.5-6M21 18l-6.5-6" stroke="#b8dfff" stroke-width="1"/>',
+ notes:'<rect x="3" y="2" width="18" height="20" rx="3" fill="#fff"/><path d="M3 7h18" stroke="#ffd43b" stroke-width="4.2"/><path d="M6 11h12M6 14.5h12M6 18h8" stroke="#cbd0d8" stroke-width=".9" stroke-linecap="round"/>',
+ clock:'<circle cx="12" cy="12" r="10" fill="#fff"/><circle cx="12" cy="12" r="8.8" fill="none" stroke="#d9dce2" stroke-width=".5"/><path d="M12 4v1M12 19v1M4 12h1M19 12h1" stroke="#7c8490" stroke-width=".8"/><path d="M12 12 7 8" stroke="#222a37" stroke-width="1.5" stroke-linecap="round"/><path d="M12 12 17.5 14" stroke="#222a37" stroke-width="1.2" stroke-linecap="round"/><path d="M12 12V5" stroke="#e34b55" stroke-width="1" stroke-linecap="round"/><circle cx="12" cy="12" r="1.1" fill="#e34b55"/>',
+ maps:'<path d="M2 5.2 8 2.5l8 2.8 6-2.6v16.1l-6 2.7-8-2.8-6 2.6z" fill="#8dc9a0"/><path d="m8 2.5 8 2.8v16.2l-8-2.8z" fill="#f4df9b"/><path d="m2.5 15 5.2-4.1 4 2.2 9.8-7.4" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M16.5 8.4a4.5 4.5 0 1 1-9 0c0-2.3 4.5-6.5 4.5-6.5s4.5 4.2 4.5 6.5Z" fill="#1686e9" stroke="#fff" stroke-width=".8"/><circle cx="12" cy="8.3" r="1.35" fill="#fff"/>',
+ tv:'<rect x="1.5" y="3.5" width="21" height="17" rx="4" fill="#08090d"/><text x="12" y="15.7" text-anchor="middle" font-size="8.7" font-weight="850" letter-spacing="-.6" fill="#fff">tv</text><path d="M5 5.5h14" stroke="#ffffff30" stroke-width=".7"/>',
+ news:'<rect x="3.5" y="2" width="17" height="20" rx="2.8" fill="#fff"/><rect x="5.5" y="4" width="13" height="3" rx=".7" fill="#e9273e"/><path d="M5.5 9.5h13M5.5 12h13M5.5 14.5h7.2M5.5 17h13" stroke="#e9273e" stroke-width="1.25" stroke-linecap="round"/><path d="M15 14.5h3.5v4H15z" fill="#f5a0a8"/>',
+ store:'<path d="m6 19 11-16M11 3l10 16M4 14h16" stroke="#fff" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.1 16.2 1.9-2.7M14.1 8.3l1.7 2.7" stroke="#d9f3ff" stroke-width="1.1" stroke-linecap="round"/>',
+ games:'<path d="M6 7.5h12a4.2 4.2 0 0 1 3.9 5.6l-1 3a2.2 2.2 0 0 1-3.7.8L14 13.8h-4l-3.2 3.1a2.2 2.2 0 0 1-3.7-.8l-1-3A4.2 4.2 0 0 1 6 7.5Z" fill="#fff"/><path d="M7 9.5v5M4.5 12h5" stroke="#ed3344" stroke-width="1.7" stroke-linecap="round"/><circle cx="16.2" cy="10.7" r=".9" fill="#ed3344"/><circle cx="18.5" cy="13" r=".9" fill="#ed3344"/>',
+ health:'<path d="M12 21S2.7 15.3 2.7 9.1A5 5 0 0 1 12 6.6a5 5 0 0 1 9.3 2.5C21.3 15.3 12 21 12 21Z" fill="#fa4562"/><path d="M5.2 12.1h4l1.6-2.8 2.1 5.3 1.7-2.5h4.2" fill="none" stroke="#fff" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15.5" rx="3" fill="#f7f8fa"/><rect x="4.5" y="3" width="15" height="5.5" rx="1.7" fill="#f4bd37"/><path d="M3.5 9h17" stroke="#1594e8" stroke-width="3.2"/><rect x="13.5" y="11.5" width="7.5" height="5.5" rx="1.5" fill="#e5ebf3"/><circle cx="16" cy="14.2" r=".8" fill="#8290a3"/><path d="M5 17.8h5" stroke="#c8d0db" stroke-width=".8"/>',
+ siri:'<circle cx="12" cy="12" r="9.5" fill="#141824"/><circle cx="12" cy="12" r="7.7" fill="url(#siriGrad)"/><path d="M6 13c2-4 3-5 5-3s3 6 6 3 2-4 2-4" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" opacity=".9"/>',
+ settings:'<path d="M10.2 2.5h3.6l.7 2.2 1.9.8 2-1 2.5 2.5-1 2 .8 1.9 2.2.7v3.6l-2.2.7-.8 1.9 1 2-2.5 2.5-2-1-1.9.8-.7 2.2h-3.6l-.7-2.2-1.9-.8-2 1-2.5-2.5 1-2-.8-1.9-2.2-.7v-3.6l2.2-.7.8-1.9-1-2 2.5-2.5 2 1 1.9-.8z" transform="translate(0 -1) scale(1 .98)" fill="#e9edf2" stroke="#858d99" stroke-width=".8"/><circle cx="12" cy="12" r="4.1" fill="#9aa2ae" stroke="#fff" stroke-width="1.2"/><circle cx="12" cy="12" r="1.7" fill="#e8edf3"/>',
+ phone:'<path d="M6.2 3.2 3.8 5c-.7 5.7 6.1 12.5 11.8 11.9l2.6-2.6-4-3-2 2c-2-1-3-2-4-4l2-2z" fill="#fff"/>',
+ safari:'<circle cx="12" cy="12" r="10" fill="#f4fbff"/><circle cx="12" cy="12" r="8.5" fill="#168be0"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#b9e9ff" stroke-width=".55"/><path d="m16.8 5.4-3.4 7.1-6.2 6.1 3.5-7.1z" fill="#fff"/><path d="m16.8 5.4-3.4 7.1-6.2 6.1" fill="none" stroke="#ed4b55" stroke-width="1.15"/><circle cx="12" cy="12" r=".8" fill="#fff"/>',
+ messages:'<path d="M12 2.8c-5.5 0-9.3 3.2-9.3 7.5 0 2.3 1.2 4.2 3.2 5.4L5 21l5.1-2.5c.6.1 1.2.2 1.9.2 5.5 0 9.3-3.2 9.3-7.5S17.5 2.8 12 2.8Z" fill="#fff"/><path d="M7 10.5h10M7 13.4h7" stroke="#a8f2c0" stroke-width="1.05" stroke-linecap="round"/>',
+ music:'<path d="M14 3.2v11.2a3.3 3.3 0 1 1-2.1-3.1V5.4l7-1.5v9.1a3.3 3.3 0 1 1-2.1-3.1V2.8z" fill="#ff4f87"/><path d="M14 3.2v11.2a3.3 3.3 0 1 1-2.1-3.1V5.4l7-1.5" fill="none" stroke="#d92d69" stroke-width=".65"/>',
+ mailapp:'<path d="M3 6h18v12H3z" fill="#fff"/><path d="m3 7 9 7 9-7" fill="none" stroke="#1889ed" stroke-width="2"/>'
+};
+const apps=[
+ ['FaceTime','facetime','ico-facetime','video'],['Calendar','calendar','ico-calendar','calendar'],
+ ['Photos','photos','ico-photos','photos'],['Camera','camera','ico-camera','camera'],
+ ['Mail','mail','ico-mail','mail'],['Notes','notes','ico-notes','notes'],
+ ['Clock','clock','ico-clock','clock'],['Maps','maps','ico-maps','maps'],
+ ['TV','tv','ico-tv','tv'],['News','news','ico-news','news'],
+ ['App Store','store','ico-store','store'],['Games','games','ico-games','games'],
+ ['Health','health','ico-health','health'],['Wallet','wallet','ico-wallet','wallet'],
+ ['Siri','siri','ico-siri','siri'],['Settings','settings','ico-settings','settings']
+];
+function iconMarkup(a){return `<span class="app-icon ${a[2]}"><svg viewBox="0 0 24 24">${paths[a[1]]}</svg></span>`}
+function buttonMarkup(a){return `<button class="app" onclick="openApp('${a[0]}')">${iconMarkup(a)}<span class="app-name">${a[0]}</span></button>`}
+$('apps').innerHTML=apps.map(buttonMarkup).join('');
+let installedApps=[];
+try{installedApps=JSON.parse(localStorage.getItem('cgos_installed_apps')||'[]')}catch(e){installedApps=[]}
+const appCatalog=[
+ {id:'calculator',name:'Calculator',subtitle:'A clean everyday calculator',emoji:'🧮',color:'linear-gradient(145deg,#444b58,#171b24)',category:'Utilities'},
+ {id:'weather-plus',name:'Weather+',subtitle:'Weather dashboard and forecast preview',emoji:'🌤️',color:'linear-gradient(145deg,#59b9f5,#2469c9)',category:'Utilities'},
+ {id:'translator',name:'Translate',subtitle:'Quick phrase translator preview',emoji:'🌐',color:'linear-gradient(145deg,#42c9b7,#168caa)',category:'Utilities'},
+ {id:'browser',name:'Web Browser',subtitle:'Open websites in a browser tab',emoji:'🌍',color:'linear-gradient(145deg,#54c6fa,#1768d4)',category:'Utilities'},
+ {id:'tasks',name:'Tasks',subtitle:'A simple personal to-do list',emoji:'☑️',color:'linear-gradient(145deg,#5f9bff,#3857d6)',category:'Productivity'},
+ {id:'journal',name:'Journal',subtitle:'Write and save daily entries',emoji:'📔',color:'linear-gradient(145deg,#f5a76b,#d66b43)',category:'Productivity'},
+ {id:'voice-recorder',name:'Voice Memos',subtitle:'Record notes using your device microphone',emoji:'🎙️',color:'linear-gradient(145deg,#f58b9d,#d83d68)',category:'Productivity'},
+ {id:'drawing',name:'Sketch Pad',subtitle:'Draw with your finger or mouse',emoji:'🎨',color:'linear-gradient(145deg,#c18af8,#7452d4)',category:'Creativity'},
+ {id:'music-player',name:'Music Player',subtitle:'A simple local audio player',emoji:'🎵',color:'linear-gradient(145deg,#fa79b4,#d63276)',category:'Entertainment'},
+ {id:'video-player',name:'Video Player',subtitle:'Choose and play a video file',emoji:'▶️',color:'linear-gradient(145deg,#5c6474,#171b25)',category:'Entertainment'},
+ {id:'puzzle',name:'Puzzle Box',subtitle:'Play a quick number puzzle',emoji:'🧩',color:'linear-gradient(145deg,#f3c15d,#e17a32)',category:'Games'},
+ {id:'tap-rush',name:'Tap Rush',subtitle:'A fast tapping mini-game',emoji:'⚡',color:'linear-gradient(145deg,#ff9a52,#e64d32)',category:'Games'},
+ {id:'memory-match',name:'Memory Match',subtitle:'Find matching pairs',emoji:'🃏',color:'linear-gradient(145deg,#56c8a5,#188e7c)',category:'Games'},
+ {id:'budget',name:'Budget Book',subtitle:'Track simple spending totals',emoji:'💰',color:'linear-gradient(145deg,#5acb8a,#16875a)',category:'Finance'},
+ {id:'calculator-pro',name:'Unit Converter',subtitle:'Convert common units',emoji:'📐',color:'linear-gradient(145deg,#72b7dc,#3474a7)',category:'Utilities'},
+ {id:'flashcards',name:'Flashcards',subtitle:'Create simple study cards',emoji:'📚',color:'linear-gradient(145deg,#e8a5e8,#9b55bb)',category:'Education'},
+ {id:'files',name:'Files',subtitle:'Browse documents and folders',emoji:'📁',color:'linear-gradient(145deg,#66c9ff,#2878d8)',category:'Productivity'},
+ {id:'calendar-plus',name:'Planner',subtitle:'Plan your week and reminders',emoji:'🗓️',color:'linear-gradient(145deg,#ff797e,#d83b55)',category:'Productivity'},
+ {id:'calculator-scientific',name:'Scientific Calc',subtitle:'Advanced maths calculator preview',emoji:'📟',color:'linear-gradient(145deg,#5d6574,#202632)',category:'Education'},
+ {id:'weather-radar',name:'Weather Radar',subtitle:'Weather map and conditions preview',emoji:'🌦️',color:'linear-gradient(145deg,#75d5ed,#3175c8)',category:'Utilities'},
+ {id:'qr-scanner',name:'QR Scanner',subtitle:'QR scanner interface preview',emoji:'▦',color:'linear-gradient(145deg,#353d4d,#111722)',category:'Utilities'},
+ {id:'shopping-list',name:'Shopping List',subtitle:'Keep a list of things to buy',emoji:'🛍️',color:'linear-gradient(145deg,#ffb56e,#e66a3e)',category:'Productivity'},
+ {id:'whiteboard',name:'Whiteboard',subtitle:'A space for quick ideas',emoji:'🖊️',color:'linear-gradient(145deg,#8dc8ff,#596de0)',category:'Creativity'},
+ {id:'podcasts',name:'Podcasts',subtitle:'Podcast player interface preview',emoji:'🎧',color:'linear-gradient(145deg,#bb8cff,#7544c8)',category:'Entertainment'},
+ {id:'contacts',name:'Contacts',subtitle:'Personal contacts book preview',emoji:'👤',color:'linear-gradient(145deg,#77c9a5,#26896d)',category:'Productivity'}
+];
+function saveInstalled(){localStorage.setItem('cgos_installed_apps',JSON.stringify(installedApps))}
+function renderHomeApps(){
+ const extra=installedApps.map(id=>appCatalog.find(a=>a.id===id)).filter(Boolean).map(a=>`<button class="app installed-app" onclick="openInstalledApp('${a.id}')"><span class="app-icon" style="background:${a.color}"><span class="emoji-art">${a.emoji}</span></span><span class="app-name">${a.name}</span></button>`);
+ const all=[...apps.map(a=>buttonMarkup(a)),...extra];
+ // 16 icons per page keeps the home screen tidy with the widgets above.
+ const perPage=16;
+ const pages=[];
+ for(let i=0;i<all.length;i+=perPage) pages.push(all.slice(i,i+perPage));
+ const host=$('apps');
+ host.innerHTML=pages.map((items,i)=>`<div class="app-page" data-page="${i}">${items.join('')}</div>`).join('');
+ const dots=$('home-page-dots');
+ dots.innerHTML=pages.map((_,i)=>`<button class="home-page-dot ${i===0?'active':''}" aria-label="Go to home screen page ${i+1}" onclick="goHomePage(${i})"></button>`).join('');
+ host.scrollLeft=0;
+ updateHomePageDots();
+}
+renderHomeApps();
+
+function goHomePage(index){
+ const host=$('apps');
+ const page=host?.querySelectorAll('.app-page')[index];
+ if(page)host.scrollTo({left:page.offsetLeft-host.offsetLeft,behavior:'smooth'});
+}
+function updateHomePageDots(){
+ const host=$('apps'),dots=$('home-page-dots');
+ if(!host||!dots)return;
+ const pages=[...host.querySelectorAll('.app-page')];
+ if(!pages.length)return;
+ const index=Math.max(0,Math.min(pages.length-1,Math.round(host.scrollLeft/host.clientWidth)));
+ dots.querySelectorAll('.home-page-dot').forEach((d,i)=>d.classList.toggle('active',i===index));
+}
+$('apps').addEventListener('scroll',updateHomePageDots,{passive:true});
+$('dock').innerHTML=[
+ ['Phone','phone','ico-phone'],['Safari','safari','ico-safari'],['Messages','messages','ico-messages'],['Music','music','ico-music']
+].map(a=>`<button class="app" onclick="openApp('${a[0]}')">${iconMarkup(a)}<span class="app-name">${a[0]}</span></button>`).join('');
+
+function updateClock(){
+ const d=new Date();
+ $('status-time').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ $('cal-weekday').textContent=d.toLocaleDateString([],{weekday:'long'}).toUpperCase();
+ $('cal-day').textContent=d.getDate();
+}
+updateClock();setInterval(updateClock,15000);
+
+let prefs={wall:'default',brightness:100,wifi:true,bluetooth:false,airplane:false,focus:false};
+try{prefs={...prefs,...JSON.parse(localStorage.getItem('chatgptos7')||'{}')}}catch(e){}
+function savePrefs(){localStorage.setItem('chatgptos7',JSON.stringify(prefs))}
+function applyPrefs(){document.body.dataset.wall=prefs.wall;$('home').style.filter=`brightness(${prefs.brightness/100})`;['wifi','bluetooth','airplane','focus'].forEach(k=>{const el=$('cc-'+k);el.classList.toggle('active',prefs[k]);el.querySelector('.cc-state').textContent=prefs[k]?'On':'Off'});$('brightness').value=prefs.brightness;$('bright-label').textContent=prefs.brightness+'%'}
+applyPrefs();
+function toggle(k){prefs[k]=!prefs[k];if(k==='airplane'&&prefs.airplane){prefs.wifi=false;prefs.bluetooth=false}savePrefs();applyPrefs()}
+function setBright(v){prefs.brightness=+v;$('bright-label').textContent=v+'%';$('home').style.filter=`brightness(${v/100})`;savePrefs()}
+function showControl(){$('control').style.display='block'}
+function hideControl(){$('control').style.display='none'}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',1800)}
+function goHome(){stopCamera();$('app-screen').style.display='none';hideControl();closeSearch()}
+function title(t,s=''){return `<h1 class="page-title">${t}</h1>${s?`<div class="page-sub">${s}</div>`:''}`}
+function openApp(n){
+ $('app-screen').style.display='block';$('app-title').textContent=n;$('app-action').textContent='';
+ const c=$('app-content');c.innerHTML='';
+ const pages={Settings:settingsPage,Notes:notesPage,Clock:clockPage,Calendar:calendarPage,Weather:weatherPage,Camera:cameraPage,Photos:photosPage,Mail:mailPage,Maps:mapsPage,TV:tvPage,News:newsPage,'App Store':storePage,Games:gamesPage,Health:healthPage,Wallet:walletPage,Siri:siriPage,FaceTime:facetimePage,Phone:phonePage,Safari:safariPage,Messages:messagesPage,Music:musicPage};
+ (pages[n]||aboutPage)(c);
+}
+function settingsPage(c){
+ const rows=[
+  ['Connections','Wi-Fi · Bluetooth · Airplane mode','⌁','#36a9e8','connections'],
+  ['Sound','Sound mode · Ringtone','◖','#8271df','sound'],
+  ['Notifications','Status bar · Do not disturb','▣','#ed777d','notifications'],
+  ['Display','Brightness · Eye comfort shield · Navigation bar','☼','#8cc83e','display'],
+  ['Wallpaper','Home and lock screen wallpaper','▧','#dc6a9a','wallpaper'],
+  ['Home screen','Layout · App icon badges','⌂','#35b9c5','home'],
+  ['Lock screen','Screen lock type','▣','#3ab99c','lock'],
+  ['Biometrics and security','Face recognition · Find My Device','⬟','#7771df','security'],
+  ['Privacy','Permission manager','⛨','#568ccf','privacy'],
+  ['Location','Location permissions · Location requests','●','#70b85f','location'],
+  ['Google','Google services','G','#4285f4','google'],
+  ['Accounts and backup','Manage accounts · Smart Switch','↻','#5277d8','accounts'],
+  ['Advanced features','Side key','✿','#e6ad42','advanced']
+ ];
+ const iconColors={
+  Connections:'#36a9e8',Sound:'#8271df',Notifications:'#ed777d',Display:'#8cc83e',
+  Wallpaper:'#dc6a9a','Home screen':'#35b9c5','Lock screen':'#3ab99c',
+  'Biometrics and security':'#7771df',Privacy:'#568ccf',Location:'#70b85f',
+  Google:'#4285f4','Accounts and backup':'#5277d8','Advanced features':'#e6ad42'
+ };
+ c.innerHTML=`<div class="settings-page">
+  <div class="settings-top">Settings <button class="settings-search" onclick="settingsSearch()">⌕</button></div>
+  <div class="settings-profile"><div><strong>Your account</strong><small>Manage your ChatGPT OS profile</small></div><div class="settings-avatar">U</div></div>
+  <div id="settings-list"></div>
+  <div class="settings-detail"><h3>Personalise your device</h3><div class="muted">Change your wallpaper and display preferences.</div>
+   <div class="muted" style="margin-top:13px">Brightness · ${prefs.brightness}%</div><input type="range" min="35" max="100" value="${prefs.brightness}" oninput="setBright(this.value)" style="width:100%;accent-color:#1684e8">
+   <div class="muted" style="margin-top:10px">Wallpaper</div><div class="segment"><button class="${prefs.wall==='default'?'active':''}" onclick="setWall('default');settingsPage($('app-content'))">Sand</button><button class="${prefs.wall==='ocean'?'active':''}" onclick="setWall('ocean');settingsPage($('app-content'))">Ocean</button><button class="${prefs.wall==='night'?'active':''}" onclick="setWall('night');settingsPage($('app-content'))">Night</button></div>
+  </div>
+  <div class="muted" style="text-align:center;padding:5px 0 18px">ChatGPT OS · Version ${currentOSVersion()}</div>
+ </div>`;
+ $('settings-list').innerHTML=`
+  <div class="settings-group">${rows.slice(0,1).map(settingsRow).join('')}</div>
+  <div class="settings-group">${rows.slice(1,3).map(settingsRow).join('')}</div>
+  <div class="settings-group">${rows.slice(3,7).map(settingsRow).join('')}</div>
+  <div class="settings-group">${rows.slice(7,12).map(settingsRow).join('')}</div>
+  <div class="settings-group">${rows.slice(12).map(settingsRow).join('')}</div>
+  <div class="settings-group"><button class="settings-row update-row" onclick="softwareUpdatePage()"><span class="settings-symbol">⬆</span><span style="min-width:0;flex:1"><strong>Software Update</strong><small id="settings-update-sub">ChatGPT OS 12 is available</small><small class="update-available" id="settings-update-badge">UPDATE AVAILABLE</small></span><span class="settings-arrow">›</span></button></div>`;
+ function settingsRow(r){return `<button class="settings-row" onclick="settingsItem('${r[4]}','${r[0]}')"><span class="settings-symbol" style="background:${r[3]}">${r[2]}</span><span style="min-width:0;flex:1"><strong>${r[0]}</strong><small>${r[1]}</small></span><span class="settings-arrow">›</span></button>`}
+}
+function settingsSearch(){let q=prompt('Search Settings');if(!q)return;let rows=[...document.querySelectorAll('.settings-row')];let found=rows.filter(r=>r.innerText.toLowerCase().includes(q.toLowerCase()));rows.forEach(r=>r.style.display=found.includes(r)?'flex':'none');if(!found.length)toast('No matching settings')}
+const OS_UPDATE_DURATION=60*60*1000; // one real hour
+function getOSUpdateState(){
+ try{return JSON.parse(localStorage.getItem('cgos_os12_update')||'{}')}catch(e){return {}}
+}
+function saveOSUpdateState(v){localStorage.setItem('cgos_os12_update',JSON.stringify(v))}
+function currentOSVersion(){return localStorage.getItem('cgos_os_version')||'10.2'}
+function softwareUpdatePage(){
+ const c=$('app-content'),state=getOSUpdateState(),installed=currentOSVersion()==='12.0';
+ c.innerHTML=`<div class="settings-page">
+  <button class="secondary" onclick="settingsPage($('app-content'))">‹ Settings</button>
+  <div class="update-panel">
+   <div class="update-icon">⬆</div>
+   <h2>${installed?'ChatGPT OS is up to date':'ChatGPT OS 12'}</h2>
+   <div class="update-sub">${installed?'You are running the latest version.':'A major software update is ready for your device.'}</div>
+   <div class="update-meta"><span>New version</span><strong>12.0</strong></div>
+   <div class="update-meta"><span>Update size</span><strong>1.8 GB</strong></div>
+   <div class="update-meta"><span>Estimated time</span><strong>About 1 hour</strong></div>
+   <div id="os-update-progress-area"></div>
+   <div class="update-note">Keep this page open or return later. Progress is saved on this device. This is a simulated OS update inside the project, not a real Android firmware update.</div>
+  </div>
+ </div>`;
+ renderOSUpdateProgress();
+}
+function renderOSUpdateProgress(){
+ const area=$('os-update-progress-area');if(!area)return;
+ const state=getOSUpdateState(),installed=currentOSVersion()==='12.0';
+ if(installed){area.innerHTML=`<div class="update-status">ChatGPT OS 12.0 installed successfully</div><button class="update-action" onclick="settingsPage($('app-content'))">Done</button>`;return}
+ if(!state.startedAt){
+  area.innerHTML='<button class="update-action" onclick="startOS12Update()">Update Now</button><div class="update-status">Your device will update to ChatGPT OS 12.0</div>';
+  return;
+ }
+ const elapsed=Date.now()-state.startedAt,remaining=Math.max(0,OS_UPDATE_DURATION-elapsed),pct=Math.min(100,elapsed/OS_UPDATE_DURATION*100);
+ if(remaining<=0){
+  localStorage.setItem('cgos_os_version','12.0');
+  saveOSUpdateState({completed:true,startedAt:state.startedAt});
+  area.innerHTML='<div class="update-status">Update complete. ChatGPT OS 12 is ready.</div><button class="update-action" onclick="finishOS12Update()">Finish and restart</button>';
+  return;
+ }
+ const mins=Math.floor(remaining/60000),secs=Math.floor((remaining%60000)/1000);
+ area.innerHTML=`<div class="update-progress"><span style="width:${pct}%"></span></div><div class="update-status"><strong>${pct.toFixed(1)}%</strong> · ${mins}m ${secs}s remaining</div><div class="update-status">Downloading and preparing ChatGPT OS 12…</div><button class="update-action" disabled>Update in progress</button>`;
+ if(window.osUpdateTicker)clearInterval(window.osUpdateTicker);
+ window.osUpdateTicker=setInterval(()=>{
+  if(!$('os-update-progress-area')){clearInterval(window.osUpdateTicker);return}
+  renderOSUpdateProgress();
+ },1000);
+}
+function startOS12Update(){
+ saveOSUpdateState({startedAt:Date.now(),completed:false});
+ renderOSUpdateProgress();
+}
+function applyOS12Appearance(){
+ const enabled=currentOSVersion()==='12.0';
+ document.body.classList.toggle('os12',enabled);
+ const banner=$('os12-banner');
+ if(banner)banner.style.display=enabled?'block':'none';
+}
+function finishOS12Update(){
+ if(window.osUpdateTicker)clearInterval(window.osUpdateTicker);
+ localStorage.setItem('cgos_os_version','12.0');
+ applyOS12Appearance();
+ renderHomeApps();
+ settingsPage($('app-content'));
+ toast('Welcome to ChatGPT OS 12! Liquid Glass is now enabled.');
+}
+function settingsItem(key,label){
+ const c=$('app-content');
+ const details={
+  connections:`<p>Wi-Fi <button class="toggle ${prefs.wifi?'on':''}" onclick="prefs.wifi=!prefs.wifi;savePrefs();this.classList.toggle('on',prefs.wifi)"></button></p><p>Bluetooth <button class="toggle ${prefs.bluetooth?'on':''}" onclick="prefs.bluetooth=!prefs.bluetooth;savePrefs();this.classList.toggle('on',prefs.bluetooth)"></button></p><p>Airplane Mode <button class="toggle ${prefs.airplane?'on':''}" onclick="prefs.airplane=!prefs.airplane;savePrefs();this.classList.toggle('on',prefs.airplane)"></button></p>`,
+  display:`<p>Brightness: ${prefs.brightness}%</p><input type="range" min="35" max="100" value="${prefs.brightness}" oninput="setBright(this.value)" style="width:100%">`,
+  wallpaper:`<p>Choose a wallpaper style</p><div class="segment"><button onclick="setWall('default')">Sand</button><button onclick="setWall('ocean')">Ocean</button><button onclick="setWall('night')">Night</button></div>`
+ };
+ c.innerHTML=`<div class="settings-page"><button class="secondary" onclick="settingsPage($('app-content'))">‹ Settings</button><div class="settings-detail" style="margin-top:16px"><h2>${label}</h2>${details[key]||'<p class="muted">This settings section is a visual preview. More controls can be added here.</p>'}</div></div>`;
+}
+function settingRow(ic,n,val,k){return `<div class="row"><span class="row-icon">${ic}</span>${n}<button class="toggle ${val?'on':''}" onclick="prefs.${k}=!prefs.${k};savePrefs();applyPrefs();this.classList.toggle('on',prefs.${k})"></button></div>`}
+function setWall(w){prefs.wall=w;savePrefs();document.body.dataset.wall=w}
+function notesPage(c){let a=getNotes();c.innerHTML=title('Notes','Your notes are saved in this browser')+`<button class="primary" onclick="editNote()">＋ New Note</button><div style="height:12px"></div>${a.length?a.map((n,i)=>`<button class="card" style="width:100%;text-align:left;border:0;color:#191c23" onclick="editNote(${i})"><b>${esc(n.title||'Untitled')}</b><p class="muted">${esc(n.body.slice(0,80))}</p></button>`).join(''):'<div class="card muted">No notes yet.</div>'}`}
+function getNotes(){try{return JSON.parse(localStorage.getItem('cgos5notes')||'[]')}catch(e){return []}}
+function editNote(i=null){let a=getNotes(),n=i===null?{title:'',body:''}:a[i];$('app-content').innerHTML=`<button class="secondary" onclick="openApp('Notes')">‹ All Notes</button><input class="field" id="note-title" placeholder="Title" value="${escAttr(n.title)}"><textarea class="area" id="note-body" placeholder="Start writing...">${esc(n.body)}</textarea><button class="primary" onclick="saveNote(${i===null?'null':i})">Save</button>${i!==null?` <button class="danger" onclick="deleteNote(${i})">Delete</button>`:''}`}
+function saveNote(i){let a=getNotes(),n={title:$('note-title').value,body:$('note-body').value};if(i===null)a.unshift(n);else a[i]=n;localStorage.setItem('cgos5notes',JSON.stringify(a));notesPage($('app-content'));toast('Note saved')}
+function deleteNote(i){if(!confirm('Delete note?'))return;let a=getNotes();a.splice(i,1);localStorage.setItem('cgos5notes',JSON.stringify(a));notesPage($('app-content'))}
+function calendarPage(c){let d=new Date();c.innerHTML=title('Calendar')+`<div class="card"><div style="font-size:16px;font-weight:700">${d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div><p class="muted">No events today</p></div><div class="card muted">Your calendar is ready for future event features.</div>`}
+function clockPage(c){c.innerHTML=title('Clock')+`<div class="card" style="text-align:center"><div style="font-size:42px;font-weight:300" id="live-clock">${new Date().toLocaleTimeString()}</div><div class="muted">Local device time</div></div>`;clearInterval(window.clockInt);window.clockInt=setInterval(()=>{if($('live-clock'))$('live-clock').textContent=new Date().toLocaleTimeString()},500)}
+function weatherPage(c){c.innerHTML=title('Weather')+`<div class="card" style="text-align:center;padding:30px"><div style="font-size:60px">☀️</div><h2>Weather service not connected</h2><p class="muted">The home-screen widget is a design preview. Live temperature and conditions are not being fabricated.</p></div>`}
+function facetimePage(c){c.innerHTML=title('FaceTime')+`<div class="card" style="text-align:center;padding:28px"><div style="font-size:50px">📹</div><b>Video calling preview</b><p class="muted">Video calls need a calling service and permissions. This home-screen version does not place calls.</p></div>`}
+function mailPage(c){c.innerHTML=title('Mail')+`<div class="card"><b>Inbox</b><p class="muted">No mail account connected.</p><button class="primary" onclick="toast('Mail account connection is not included yet')">Add Account</button></div>`}
+function mapsPage(c){c.innerHTML=title('Maps')+`<div class="card" style="text-align:center;padding:25px"><div style="font-size:55px">🗺️</div><p class="muted">Open a maps service for real places and directions.</p><button class="primary" onclick="external('https://maps.google.com')">Open Maps</button></div>`}
+function tvPage(c){c.innerHTML=title('TV')+`<div class="card" style="text-align:center;padding:28px;background:#101015;color:white"><div style="font-size:36px;font-weight:800">tv</div><p>Watchlist</p><div class="muted">No shows added.</div></div>`}
+function newsPage(c){c.innerHTML=title('News')+`<div class="card"><b>Top Stories</b><p class="muted">Connect a news source to show current headlines.</p></div>`}
+function storePage(c){
+ const suggestions=appCatalog.slice(0,8);
+ c.innerHTML=`<div class="store-page">
+  <div class="store-header"><h1>Search</h1><div class="store-avatar">U</div></div>
+  <label class="store-search"><span>⌕</span><input id="store-search" placeholder="Games, Apps, Stories and More" oninput="renderStoreResults()"><span>🎙</span></label>
+  <div class="store-tabs" id="store-tabs">
+   <button class="store-tab active" onclick="setStoreCategory('All',this)">All</button>
+   ${['Games','Productivity','Creativity','Entertainment','Utilities','Education','Finance'].map(x=>`<button class="store-tab" onclick="setStoreCategory('${x}',this)">${x}</button>`).join('')}
+  </div>
+  <div class="store-section-head"><span id="store-heading">Suggested apps</span><button onclick="showInstalledStore()">Installed ›</button></div>
+  <div class="store-suggestions" id="store-suggestions"></div>
+  <div class="store-download-note">Tap Get to install an app inside ChatGPT OS. Installed apps are added to your home screen and saved on this device. These are mini-apps for this demo, not Android APKs or Apple App Store downloads.</div>
+  <div class="store-section-head">Browse categories</div>
+  <div class="store-browse-grid">
+   <button class="store-category blue" data-mark="✦" onclick="setStoreCategoryByName('Utilities')"><span>TOOLS</span><strong>Useful Utilities</strong></button>
+   <button class="store-category orange" data-mark="♨" onclick="setStoreCategoryByName('Games')"><span>PLAY MORE</span><strong>Games to Play</strong></button>
+   <button class="store-category green" data-mark="☑" onclick="setStoreCategoryByName('Productivity')"><span>GET ORGANISED</span><strong>Productivity Apps</strong></button>
+   <button class="store-category purple" data-mark="✎" onclick="setStoreCategoryByName('Creativity')"><span>CREATE</span><strong>Creative Tools</strong></button>
+   <button class="store-category cyan" data-mark="▣" onclick="setStoreCategoryByName('Education')"><span>LEARN</span><strong>Education Apps</strong></button>
+   <button class="store-category coral" data-mark="♫" onclick="setStoreCategoryByName('Entertainment')"><span>ENJOY</span><strong>Entertainment</strong></button>
+  </div>
+ </div>`;
+ window.storeCategoryFilter='All';
+ renderStoreResults();
+}
+function setStoreCategory(cat,btn){
+ window.storeCategoryFilter=cat;
+ document.querySelectorAll('.store-tab').forEach(b=>b.classList.toggle('active',b===btn));
+ renderStoreResults();
+}
+function setStoreCategoryByName(cat){
+ window.storeCategoryFilter=cat;
+ document.querySelectorAll('.store-tab').forEach(b=>b.classList.toggle('active',b.textContent===cat));
+ renderStoreResults();
+ $('store-heading').textContent=cat+' apps';
+ $('app-content').scrollTo({top:0,behavior:'smooth'});
+}
+function renderStoreResults(){
+ const list=$('store-suggestions');if(!list)return;
+ const q=($('store-search')?.value||'').toLowerCase();
+ const cat=window.storeCategoryFilter||'All';
+ const items=appCatalog.filter(a=>(cat==='All'||a.category===cat)&&(`${a.name} ${a.subtitle} ${a.category}`).toLowerCase().includes(q));
+ list.innerHTML=items.length?items.map(a=>{
+  const installed=installedApps.includes(a.id);
+  return `<div class="store-suggestion" data-name="${escAttr(a.name.toLowerCase())}">
+   <div class="store-app-icon" style="background:${a.color}"><span class="emoji-art">${a.emoji}</span></div>
+   <div class="store-app-copy"><strong>${a.name}</strong><small>${a.subtitle}</small><em>${a.category}</em></div>
+   <button class="store-get ${installed?'installed':''}" onclick="${installed?`openInstalledApp('${a.id}')`:`installStoreApp('${a.id}')`}">${installed?'Open':'Get'}</button>
+  </div>`;
+ }).join(''):'<div class="installed-empty">No apps found. Try another search or category.</div>';
+}
+function installStoreApp(id){
+ const app=appCatalog.find(a=>a.id===id);if(!app)return;
+ if(!installedApps.includes(id)){installedApps.push(id);saveInstalled();renderHomeApps()}
+ renderStoreResults();
+ toast(app.name+' installed to Home Screen');
+}
+function showInstalledStore(){
+ window.storeCategoryFilter='All';
+ $('store-search').value='';
+ const list=$('store-suggestions');
+ const items=installedApps.map(id=>appCatalog.find(a=>a.id===id)).filter(Boolean);
+ $('store-heading').textContent='Installed apps';
+ list.innerHTML=items.length?items.map(a=>`<div class="store-suggestion"><div class="store-app-icon" style="background:${a.color}"><span class="emoji-art">${a.emoji}</span></div><div class="store-app-copy"><strong>${a.name}</strong><small>${a.subtitle}</small><em>Installed</em></div><button class="store-get installed" onclick="openInstalledApp('${a.id}')">Open</button></div>`).join(''):'<div class="installed-empty">No apps installed yet. Choose Get on an app to add it to your Home Screen.</div>';
+}
+function openInstalledApp(id){
+ const a=appCatalog.find(x=>x.id===id);if(!a)return;
+ $('app-screen').style.display='block';$('app-title').textContent=a.name;$('app-action').textContent='';
+ const c=$('app-content');
+ const hero=`<div class="app-mini-hero" style="background:${a.color}"><span class="emoji-art">${a.emoji}</span><h2>${a.name}</h2><p>${a.subtitle}</p></div>`;
+ if(id==='calculator'||id==='calculator-pro'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><input class="field" id="calc-display" value="0" readonly style="font-size:27px;text-align:right"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','C','+','='].map(k=>`<button class="secondary" style="font-size:19px;padding:15px 4px" onclick="calcPress('${k}')">${k}</button>`).join('')}</div></div>`;
+ }else if(id==='tasks'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><input class="field" id="task-input" placeholder="Add a task"><button class="primary" onclick="addTask()">Add task</button><div id="task-list"></div></div>`;renderTasks();
+ }else if(id==='journal'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><textarea class="area" id="journal-entry" placeholder="Write your journal entry..."></textarea><button class="primary" onclick="saveJournal()">Save entry</button><div id="journal-list"></div></div>`;renderJournal();
+ }else if(id==='drawing'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><canvas id="sketch-canvas" width="700" height="500" style="width:100%;height:auto;border:1px solid #ddd;border-radius:12px;touch-action:none;background:#fff"></canvas><div style="display:flex;gap:8px;margin-top:10px"><button class="secondary" onclick="clearSketch()">Clear</button><button class="secondary" onclick="downloadSketch()">Download drawing</button></div></div>`;initSketch();
+ }else if(id==='music-player'||id==='video-player'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><p class="muted">Choose a media file stored on your device.</p><input class="field" type="file" accept="${id==='music-player'?'audio/*':'video/*'}" onchange="loadMedia(this,'${id}')"><div id="media-output"></div></div>`;
+ }else if(id==='voice-recorder'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><p class="muted">Microphone access requires your browser's permission.</p><button class="primary" onclick="startVoiceMemo()">Start recording</button><button class="secondary" onclick="stopVoiceMemo()">Stop</button><div id="voice-status" class="muted" style="margin-top:12px">Ready</div><audio id="voice-playback" controls style="width:100%;margin-top:12px"></audio></div>`;
+ }else if(id==='budget'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><input class="field" id="budget-label" placeholder="What was it for?"><input class="field" id="budget-amount" type="number" min="0" step=".01" placeholder="Amount"><button class="primary" onclick="addBudget()">Add expense</button><h3 id="budget-total">Total: $0.00</h3><div id="budget-list"></div></div>`;renderBudget();
+ }else if(id==='browser'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><input class="field" id="browser-url" placeholder="https://example.com"><button class="primary" onclick="openMiniBrowser()">Go</button></div>`;
+ }else if(id==='weather-plus'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><h2>Weather preview</h2><p class="muted">Live weather needs a weather service connection. This app does not invent current conditions.</p></div>`;
+ }else if(id==='translator'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><textarea class="area" id="translate-input" placeholder="Type text to translate"></textarea><select class="field" id="translate-language"><option>English</option><option>Shona</option><option>Chinese</option><option>French</option><option>Spanish</option></select><button class="primary" onclick="toast('Translation service is not connected yet')">Translate</button></div>`;
+ }else if(id==='puzzle'||id==='tap-rush'||id==='memory-match'){
+  c.innerHTML=title(a.name)+hero+`<div class="card" style="text-align:center"><p class="muted">Mini-game</p><div id="mini-game-area"></div><button class="primary" onclick="startMiniGame('${id}')">Play</button></div>`;
+ }else if(id==='flashcards'){
+  c.innerHTML=title(a.name)+hero+`<div class="card"><input class="field" id="flash-q" placeholder="Question"><input class="field" id="flash-a" placeholder="Answer"><button class="primary" onclick="addFlashcard()">Add card</button><div id="flash-list"></div></div>`;
+ }else{
+  c.innerHTML=title(a.name)+hero+`<div class="card"><p class="muted">This app is installed in your ChatGPT OS home screen.</p></div>`;
+ }
+}
+function calcPress(k){
+ const el=$('calc-display');if(!el)return;
+ if(k==='C'){el.value='0';return}
+ if(k==='='){try{let expr=el.value.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^[0-9+\-*/.() ]+$/.test(expr))throw 0;el.value=String(Function('"use strict";return ('+expr+')')())}catch(e){el.value='Error'}return}
+ el.value=el.value==='0'?k:el.value+k;
+}
+function addTask(){let v=$('task-input').value.trim();if(!v)return;let a=JSON.parse(localStorage.getItem('cgos_tasks')||'[]');a.push(v);localStorage.setItem('cgos_tasks',JSON.stringify(a));$('task-input').value='';renderTasks()}
+function renderTasks(){let a=JSON.parse(localStorage.getItem('cgos_tasks')||'[]');if($('task-list'))$('task-list').innerHTML=a.map((x,i)=>`<div class="row"><span>${esc(x)}</span><button class="danger" onclick="removeTask(${i})">×</button></div>`).join('')}
+function removeTask(i){let a=JSON.parse(localStorage.getItem('cgos_tasks')||'[]');a.splice(i,1);localStorage.setItem('cgos_tasks',JSON.stringify(a));renderTasks()}
+function saveJournal(){let a=JSON.parse(localStorage.getItem('cgos_journal')||'[]');a.unshift({date:new Date().toLocaleString(),text:$('journal-entry').value});localStorage.setItem('cgos_journal',JSON.stringify(a));$('journal-entry').value='';renderJournal();toast('Journal entry saved')}
+function renderJournal(){let a=JSON.parse(localStorage.getItem('cgos_journal')||'[]');if($('journal-list'))$('journal-list').innerHTML=a.map(x=>`<div class="row"><span><b>${esc(x.date)}</b><br>${esc(x.text)}</span></div>`).join('')}
+function initSketch(){let cv=$('sketch-canvas');if(!cv)return;let ctx=cv.getContext('2d'),down=false;ctx.lineWidth=5;ctx.lineCap='round';const pos=e=>{let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};cv.onpointermove=e=>{if(!down)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};cv.onpointerup=()=>down=false}
+function clearSketch(){let c=$('sketch-canvas');c?.getContext('2d').clearRect(0,0,c.width,c.height)}
+function downloadSketch(){let c=$('sketch-canvas');let a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='my-sketch.png';a.click()}
+function loadMedia(input,type){let f=input.files[0];if(!f)return;let url=URL.createObjectURL(f);$('media-output').innerHTML=type==='music-player'?`<audio controls style="width:100%" src="${url}"></audio>`:`<video controls playsinline style="width:100%;border-radius:12px" src="${url}"></video>`}
+let voiceRecorder=null,voiceChunks=[];
+async function startVoiceMemo(){try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceRecorder=new MediaRecorder(stream);voiceRecorder.ondataavailable=e=>voiceChunks.push(e.data);voiceRecorder.onstop=()=>{let blob=new Blob(voiceChunks,{type:'audio/webm'});$('voice-playback').src=URL.createObjectURL(blob);stream.getTracks().forEach(t=>t.stop())};voiceRecorder.start();$('voice-status').textContent='Recording…'}catch(e){$('voice-status').textContent='Microphone permission was not granted or is unavailable.'}}
+function stopVoiceMemo(){if(voiceRecorder?.state==='recording'){voiceRecorder.stop();$('voice-status').textContent='Recording saved for playback.'}}
+function addBudget(){let label=$('budget-label').value.trim(),amount=Number($('budget-amount').value);if(!label||!(amount>0))return;let a=JSON.parse(localStorage.getItem('cgos_budget')||'[]');a.push({label,amount});localStorage.setItem('cgos_budget',JSON.stringify(a));renderBudget()}
+function renderBudget(){let a=JSON.parse(localStorage.getItem('cgos_budget')||'[]');if($('budget-total'))$('budget-total').textContent='Total: $'+a.reduce((s,x)=>s+x.amount,0).toFixed(2);if($('budget-list'))$('budget-list').innerHTML=a.map(x=>`<div class="row">${esc(x.label)}<span class="row-tail">$${x.amount.toFixed(2)}</span></div>`).join('')}
+function openMiniBrowser(){let v=$('browser-url').value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;if(v)external(v)}
+function startMiniGame(id){let el=$('mini-game-area');if(!el)return;if(id==='tap-rush'){let s=0;el.innerHTML=`<div id="rush-score" style="font-size:32px">0</div><button class="primary" style="font-size:24px;padding:22px" onclick="document.getElementById('rush-score').textContent=++window.rushScore">TAP!</button>`;window.rushScore=0}else if(id==='puzzle'){el.innerHTML=`<p>What is 8 × 7?</p><input class="field" id="puzzle-answer" type="number"><button class="secondary" onclick="toast(Number($('puzzle-answer').value)===56?'Correct!':'Try again')">Check answer</button>`}else{let seq=['🍎','🌙','⭐','🍎'];el.innerHTML=`<p>Find the matching pair</p><div style="font-size:32px">${seq.map(x=>`<button class="secondary" onclick="this.textContent='${x}'">?</button>`).join(' ')}</div>`}}
+function addFlashcard(){let q=$('flash-q').value.trim(),a=$('flash-a').value.trim();if(!q||!a)return;let list=JSON.parse(localStorage.getItem('cgos_flashcards')||'[]');list.push({q,a});localStorage.setItem('cgos_flashcards',JSON.stringify(list));$('flash-q').value='';$('flash-a').value='';renderFlashcards()}
+function renderFlashcards(){let a=JSON.parse(localStorage.getItem('cgos_flashcards')||'[]');if($('flash-list'))$('flash-list').innerHTML=a.map((x,i)=>`<button class="app-mini-action" onclick="this.querySelector('small').textContent='${escAttr(x.a)}'">${esc(x.q)}<small>Tap to reveal answer</small></button>`).join('')}
+function filterStore(q){renderStoreResults()}
+function storeGet(name){let a=appCatalog.find(x=>x.name===name);if(a)installStoreApp(a.id)}
+function storeCategory(name){setStoreCategoryByName(name)}
+function gamesPage(c){c.innerHTML=title('Games')+`<div class="card" style="text-align:center"><div style="font-size:55px">🎯</div><b>Tap Challenge</b><div id="score" style="font-size:35px">0</div><button class="primary" onclick="gameStart()">Start 10-second game</button><div id="game-button" style="margin-top:12px"></div><p class="muted" id="game-time"></p></div>`}
+let score=0,gameEnd=0,gameInt=null;
+function gameStart(){score=0;gameEnd=Date.now()+10000;$('score').textContent=0;$('game-button').innerHTML='<button class="primary" style="font-size:30px;border-radius:50%;width:90px;height:90px" onclick="gameTap()">🎯</button>';clearInterval(gameInt);gameInt=setInterval(()=>{let left=Math.max(0,Math.ceil((gameEnd-Date.now())/1000));$('game-time').textContent=left+'s';if(!left){clearInterval(gameInt);$('game-button').textContent='Finished';}},100)}
+function gameTap(){if(Date.now()<gameEnd){score++;$('score').textContent=score}}
+function healthPage(c){c.innerHTML=title('Health')+`<div class="card"><div style="font-size:42px">❤️</div><b>Health dashboard preview</b><p class="muted">No health data is connected.</p></div>`}
+function walletPage(c){c.innerHTML=title('Wallet')+`<div class="card" style="background:linear-gradient(135deg,#26374e,#080c17);color:white"><div style="font-size:22px">Wallet</div><div class="muted" style="color:#bec7d5;margin-top:30px">No cards added</div></div>`}
+function siriPage(c){c.innerHTML=title('Siri')+`<div class="card" style="text-align:center;padding:30px"><div style="font-size:54px">🌈</div><b>Assistant preview</b><p class="muted">Voice assistant features are not connected in this web demo.</p></div>`}
+function cameraPage(c){c.innerHTML=title('Camera')+`<video id="video" style="width:100%;height:48vh;background:#111;border-radius:18px" autoplay playsinline></video><div style="display:flex;justify-content:center;gap:9px;margin-top:12px"><button class="primary" onclick="cameraStart()">Open Camera</button><button class="secondary" onclick="cameraCapture()">Capture</button></div><div class="muted" id="cam-msg" style="margin-top:9px">Allow camera permission when asked.</div><canvas id="canvas" hidden></canvas><div id="shot"></div>`}
+let stream=null;
+async function cameraStart(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('video').srcObject=stream;$('cam-msg').textContent='Camera ready'}catch(e){$('cam-msg').textContent='Camera permission or secure connection is required'}}
+function cameraCapture(){let v=$('video'),c=$('canvas');if(!v||!v.videoWidth){toast('Open camera first');return}c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);$('shot').innerHTML=`<img src="${c.toDataURL()}" style="width:100%;margin-top:12px;border-radius:14px"><button class="secondary" onclick="savePhoto()">Save photo</button>`}
+function savePhoto(){let a=document.createElement('a');a.href=$('canvas').toDataURL();a.download='ChatGPTOS-photo.png';a.click()}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+let photos=[];
+function photosPage(c){c.innerHTML=title('Photos')+`<button class="primary" onclick="$('photo-picker').click()">Add Photos</button><div id="photo-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px"></div>`;drawPhotos()}
+function drawPhotos(){let g=$('photo-grid');if(g)g.innerHTML=photos.map(p=>`<img src="${p}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px">`).join('')||'<p class="muted">No photos selected.</p>'}
+$('photo-picker').addEventListener('change',e=>{for(let f of e.target.files)photos.push(URL.createObjectURL(f));drawPhotos();e.target.value=''});
+function openSearch(){$('search-panel').style.display='block';$('search-input').value='';renderSearch('');setTimeout(()=>$('search-input').focus(),30)}
+function closeSearch(){$('search-panel').style.display='none'}
+function renderSearch(q){let a=[...apps,['Phone','phone','ico-phone'],['Safari','safari','ico-safari'],['Messages','messages','ico-messages'],['Music','music','ico-music']].filter(x=>x[0].toLowerCase().includes(q.toLowerCase()));$('search-results').innerHTML=a.map(x=>`<button class="search-result" onclick="closeSearch();openApp('${x[0]}')"><span style="font-size:22px">${x[0]==='FaceTime'?'📹':x[0]==='Calendar'?'📅':x[0]==='Photos'?'🌈':x[0]==='Camera'?'📷':x[0]==='Mail'?'✉️':x[0]==='Notes'?'📝':x[0]==='Clock'?'🕒':x[0]==='Maps'?'🗺️':x[0]==='Settings'?'⚙️':'◉'}</span>${x[0]}</button>`).join('')||'<div class="muted">No apps found.</div>'}
+function external(u){window.open(u,'_blank','noopener,noreferrer')}
+function musicPage(c){c.innerHTML=title('Music')+`<div class="card" style="text-align:center;padding:26px"><div style="font-size:48px">♫</div><button class="primary" onclick="$('audio-picker').click()">Choose audio</button><div id="audio-player"></div></div>`}
+$('audio-picker').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;$('audio-player').innerHTML=`<p>${esc(f.name)}</p><audio controls style="width:100%" src="${URL.createObjectURL(f)}"></audio>`;e.target.value=''});
+function safariPage(c){c.innerHTML=title('Safari')+`<div class="card"><input class="field" id="web-query" placeholder="Search or website address"><button class="primary" onclick="webGo()">Search</button></div><div class="card"><b>Favourites</b>${[['Google','https://google.com'],['YouTube','https://youtube.com'],['Wikipedia','https://wikipedia.org']].map(x=>`<div class="row" onclick="external('${x[1]}')">${x[0]} <span class="row-tail">›</span></div>`).join('')}</div>`}
+function webGo(){let q=$('web-query').value.trim();if(q)external(/^https?:\/\//i.test(q)?q:/^[\w-]+(\.[\w-]+)+/.test(q)?'https://'+q:'https://google.com/search?q='+encodeURIComponent(q))}
+function messagesPage(c){c.innerHTML=title('Messages')+`<div class="card"><b>Messages preview</b><p class="muted">Messaging service not connected.</p></div>`}
+function phonePage(c){c.innerHTML=title('Phone')+`<div class="card"><div style="font-size:44px;text-align:center">📞</div><p class="muted">Use your device's Phone app for real calls.</p></div>`}
+function aboutPage(c){c.innerHTML=title('ChatGPT OS 12','Version '+currentOSVersion())+`<div class="card"><b>Liquid Glass Web Edition</b><p class="muted">An iPhone-inspired home-screen experience that runs as an installable app on Android. It does not replace Samsung or Android firmware.</p></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escAttr(s){return esc(s).replace(/`/g,'&#96;')}
+let sy=0;
+document.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{let dy=e.changedTouches[0].clientY-sy;if(sy<38&&dy>60)showControl();if($('control').style.display==='block'&&dy< -60)hideControl();if($('app-screen').style.display==='block'&&sy>innerHeight-38&&dy< -65)goHome()},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')goHome();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
+
+// PWA support: install prompt + offline app-shell cache.
+let deferredInstallPrompt = null;
+function isRunningInstalled(){
+ return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
+}
+function updateInstallButton(){
+ const b=$('install-cta');
+ if(!b)return;
+ b.style.display=(!isRunningInstalled() && deferredInstallPrompt)?'inline-flex':'none';
+}
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();
+ deferredInstallPrompt=e;
+ updateInstallButton();
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ updateInstallButton();
+ toast('ChatGPT OS added to your phone.');
+});
+async function installOS(){
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  updateInstallButton();
+  if(choice?.outcome==='accepted')toast('Installing ChatGPT OS…');
+  return;
+ }
+ toast('In your browser menu, choose Install app or Add to Home screen.');
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+updateInstallButton();
+
+applyOS12Appearance();
+renderHomeApps();
+</script>
+</body>
+</html>
